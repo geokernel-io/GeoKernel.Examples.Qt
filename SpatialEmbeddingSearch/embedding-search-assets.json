@@ -1,0 +1,71 @@
+{
+  "schema": "geokernel.sam3-download/1",
+  "repository": "geokernel-io/GeoKernel.SampleData",
+  "release": "v1",
+  "revision": "netherlands-alphaearth-2018-2024-v1",
+  "profiles": {
+    "embeddings": {
+      "manifest": "embeddings.json",
+      "base_url": "https://github.com/geokernel-io/GeoKernel.SampleData/releases/download/v1/",
+      "files": [
+        {
+          "path": "embeddings.json",
+          "bytes": 22192,
+          "sha256": "a778c66fe73104ecc2a9b0961a19c9f65ab677c1e5d575f484015b478cd223ab"
+        },
+        {
+          "path": "embeddings.bin",
+          "bytes": 17724672,
+          "sha256": "a59087a7ca74e8c6a221e9d1ad4fcba0ccb79dcfd6693ddb9a17ac8e22584f43"
+        },
+        {
+          "path": "centers.bin",
+          "bytes": 738528,
+          "sha256": "f4a68a3ae62eb290b54613b89eb863795fa7cf8e6e5d889f0b09754c6e379d4d"
+        },
+        {
+          "path": "preview_2018.tif",
+          "bytes": 1203157,
+          "sha256": "87468e7481997e4a1dcddbe1d21e57e228cfde9c48acea0296ef53d0d2c13a2b"
+        },
+        {
+          "path": "preview_2021.tif",
+          "bytes": 1199551,
+          "sha256": "255e87d361fac1f86f6e75a25041be84e0e934be35dc9806e347755593994836"
+        },
+        {
+          "path": "preview_2024.tif",
+          "bytes": 1199135,
+          "sha256": "5d81af831d89b0f6cb213bb93c7b0bcf5dfd41b8253b8406cc40eb3298baf6a9"
+        },
+        {
+          "path": "ATTRIBUTION.txt",
+          "bytes": 779,
+          "sha256": "5aee5ebd9f275b1fd6a5f620051c8a27552c815df50f1b85903ab948ea873387"
+        },
+        {
+          "path": "README.txt",
+          "bytes": 955,
+          "sha256": "e55746eb9f0cdcff1ccc18a49a8db8e783ac558c8e3c0d555774e6a276ef02eb"
+        }
+      ],
+      "assets": [
+        {
+          "name": "netherlands_alphaearth_2018_2024_1km_v1.zip",
+          "bytes": 14417601,
+          "sha256": "6d28e052793bd19c44e6c6e0ce22b52d12e392cbf83b5df931aa90652579762b",
+          "files": [
+            "embeddings.json",
+            "embeddings.bin",
+            "centers.bin",
+            "preview_2018.tif",
+            "preview_2021.tif",
+            "preview_2024.tif",
+            "ATTRIBUTION.txt",
+            "README.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

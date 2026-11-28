@@ -41,6 +41,9 @@ Official Qt/C++ examples for the GeoKernel native GIS SDK.
 - [SimilaritySearch](SimilaritySearch/README.md): pick a solar park, lake, town or field (or click
   the map) and rank every 80 m cell of Flevoland by AlphaEarth embedding similarity; heat map,
   ranked matches. Needs an SDK newer than 1.5.40.
+- [SpatialEmbeddingSearch](SpatialEmbeddingSearch/README.md): search AlphaEarth embeddings of the Netherlands
+  (3 years, 2 UTM zones) for places like a seed place, limited to one CRS, extent and time span, with the
+  records each filter rejected (`SpatialEmbeddingIndex`). Needs an SDK newer than 1.5.40.
 - [VlmImageQA](VlmImageQA/README.md): pick an area of an aerial photo; Florence-2 describes it and marks objects
   named in plain language on this computer, and a remote vision model (optional) answers questions about it.
 
