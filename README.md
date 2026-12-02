@@ -38,6 +38,10 @@ Official Qt/C++ examples for the GeoKernel native GIS SDK.
   ("building", "greenhouse") and see where it appeared and disappeared between two dates or
   over a 9-date series, with a timeline, a QA review queue and GeoPackage export (SAM 3,
   objects tracked from date to date). Needs an SDK newer than 1.5.40.
+- [PointCloudClassification](PointCloudClassification/README.md): classify every point of an aerial
+  LiDAR crop (Zurich, swissSURFACE3D) with a GeoKernel AI model on CPU or CUDA, see AI and source
+  classes side by side in 3D and per-class IoU against the provider's classes. Sample/model assets
+  are acquired automatically and SHA-256 verified. Needs an SDK newer than 1.5.40.
 - [SimilaritySearch](SimilaritySearch/README.md): pick a solar park, lake, town or field (or click
   the map) and rank every 80 m cell of Flevoland by AlphaEarth embedding similarity; heat map,
   ranked matches. Needs an SDK newer than 1.5.40.
