@@ -1,10 +1,8 @@
 #include <QAction>
 #include <QApplication>
-#include <QComboBox>
-#include <QDialog>
-#include <QDialogButtonBox>
 #include <QDir>
 #include <QDockWidget>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QIcon>
 #include <QJsonArray>
@@ -13,11 +11,10 @@
 #include <QLabel>
 #include <QMainWindow>
 #include <QMessageBox>
-#include <QPlainTextEdit>
-#include <QPushButton>
+#include <QRegularExpression>
 #include <QStatusBar>
+#include <QTextStream>
 #include <QToolBar>
-#include <QVBoxLayout>
 
 #include <memory>
 #include <stdexcept>
@@ -71,30 +68,19 @@ namespace
         return demo;
     }
 
-    // Without an LLM the sample still runs end to end: the prepared plans for the sample
-    // requests go through the same validation, preview, confirmation and provenance as
-    // a model's proposal would. Anything else is answered with how to enable a model.
-    GisPlanProposalProvider offlineProvider(const QVector<DemoRequest>& requests)
-    {
-        return [requests](const QString&, const QString& intent, const QString&) -> QByteArray {
-            for (const auto& item : requests)
-                if (item.request.compare(intent.trimmed(), Qt::CaseInsensitive) == 0)
-                    return item.proposal;
-            throw std::runtime_error(
-                "offline demo mode only has plans for the sample requests. Set GEOKERNEL_LLM_PROVIDER "
-                "(anthropic, openai or ollama) and its API key to plan your own requests.");
-        };
-    }
-
     struct Planner
     {
         GisPlanProposalProvider provider;
         QString description;
     };
 
-    Planner choosePlanner(const Demo& demo, QWidget* parent)
+    // Without an LLM the sample still runs end to end: the prepared plans for the sample
+    // requests go through the same validation, preview, confirmation and provenance as
+    // a model's proposal would. Anything else is answered with how to enable a model.
+    // The smoke test always uses the prepared plans.
+    Planner choosePlanner(const Demo& demo, bool smoke, QWidget* parent)
     {
-        if (!qEnvironmentVariableIsEmpty("GEOKERNEL_LLM_PROVIDER"))
+        if (!smoke && !qEnvironmentVariableIsEmpty("GEOKERNEL_LLM_PROVIDER"))
         {
             try
             {
@@ -110,7 +96,13 @@ namespace
                         .arg(QString::fromUtf8(error.what())));
             }
         }
-        return {offlineProvider(demo.requests), QStringLiteral("Planner: offline demo (prepared plans)")};
+        QVector<QPair<QString, QByteArray>> plans;
+        for (const auto& item : demo.requests)
+            plans.append({item.request, item.proposal});
+        return {GisAgentPanel::preparedPlansProvider(plans,
+                    QStringLiteral("offline demo mode only has plans for the sample requests. Set GEOKERNEL_LLM_PROVIDER "
+                                   "(anthropic, openai or ollama) and its API key to plan your own requests.")),
+                QStringLiteral("Planner: offline demo (prepared plans)")};
     }
 
     void style(GisLayer& layer, const QString& fill, const QString& line, int fillOpacity, float lineWidth, float pointSize = 0)
@@ -153,28 +145,44 @@ namespace
         return true;
     }
 
-    void showProvenance(const GisAgentPanel& panel, QWidget* parent)
+    // Drives the panel like its buttons: Ask, Run / Confirm and run, then Undo last.
+    int runSmoke(GisAgentPanel& panel, const Demo& demo)
     {
-        const auto& store = panel.provenance();
-        QDialog dialog(parent);
-        dialog.setWindowTitle(QStringLiteral("Provenance"));
-        dialog.resize(760, 560);
-        auto* layout = new QVBoxLayout(&dialog);
-        layout->addWidget(new QLabel(store.records().isEmpty()
-            ? QStringLiteral("No workflow has run yet.")
-            : QStringLiteral("%1 executed workflow(s); hash chain %2. Each record holds the normalized plan, "
-                             "its validation decision and the SHA-256 of every step output.")
-                  .arg(store.records().size())
-                  .arg(store.validateChain() ? QStringLiteral("verified") : QStringLiteral("BROKEN")),
-            &dialog));
-        auto* text = new QPlainTextEdit(QString::fromUtf8(store.exportJson()), &dialog);
-        text->setReadOnly(true);
-        text->setLineWrapMode(QPlainTextEdit::NoWrap);
-        layout->addWidget(text);
-        auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
-        QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-        layout->addWidget(buttons);
-        dialog.exec();
+        QTextStream out(stdout);
+        const auto lines = [&panel] { return panel.conversationText().split(QLatin1Char('\n')); };
+        for (const auto& item : demo.requests)
+        {
+            panel.submit(item.request);
+            QElapsedTimer timer;
+            timer.start();
+            while (panel.isBusy() && timer.elapsed() < 30000)
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+            if (!panel.hasRunnablePlan())
+            {
+                out << "smoke: failed: no plan for '" << item.request << "': " << lines().last() << Qt::endl;
+                return 2;
+            }
+            const bool confirmed = panel.pendingPlanNeedsConfirmation();
+            const auto before = lines().size();
+            if (!panel.runPendingPlan() || !lines().last().startsWith(QStringLiteral("Map: Done:")))
+            {
+                out << "smoke: failed: '" << item.request << "' did not run: " << lines().last() << Qt::endl;
+                return 2;
+            }
+            // The last non-empty result line of this run carries the answer.
+            QString report;
+            for (const auto& line : lines().mid(before))
+                if (!line.startsWith(QStringLiteral("Map: ")) && !line.trimmed().isEmpty())
+                    report = QString(line).remove(QRegularExpression(QStringLiteral("^Result: "))).trimmed();
+            out << item.request << (confirmed ? " [confirmed]" : "") << ": " << report << Qt::endl;
+        }
+        const int workflows = panel.undoableWorkflows();
+        const bool undone = panel.undoLastWorkflow() && panel.undoableWorkflows() == workflows - 1;
+        const auto records = panel.provenance().records().size();
+        const bool ok = undone && records == demo.requests.size() && panel.provenance().validateChain();
+        out << "undo: " << (undone ? "ok" : "failed") << "; provenance: " << records << " executed workflow(s)" << Qt::endl;
+        out << (ok ? "smoke: passed" : "smoke: failed") << Qt::endl;
+        return ok ? 0 : 2;
     }
 }
 
@@ -182,6 +190,8 @@ int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("AgentMapAssistant"));
+    // --smoke: run the six prepared requests through the panel, print one line each and quit.
+    const bool smoke = QCoreApplication::arguments().contains(QStringLiteral("--smoke"));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/geokernel.ico")));
 
     QMainWindow window;
@@ -213,35 +223,25 @@ int main(int argc, char* argv[])
     auto* toolbar = new QToolBar(&window);
     toolbar->setMovable(false);
     window.addToolBar(toolbar);
-    toolbar->addWidget(new QLabel(QStringLiteral(" Try: "), toolbar));
-    auto* requests = new QComboBox(toolbar);
-    requests->setMinimumWidth(520);
-    for (const auto& item : demo.requests)
-        requests->addItem(item.request);
-    toolbar->addWidget(requests);
-    auto* ask = new QPushButton(QStringLiteral("Ask"), toolbar);
-    toolbar->addWidget(ask);
-    toolbar->addSeparator();
     QAction* fullExtent = toolbar->addAction(QStringLiteral("Full Extent"));
-    QAction* provenance = toolbar->addAction(QStringLiteral("Provenance..."));
-
-    auto* plannerLabel = new QLabel(&window);
-    window.statusBar()->addPermanentWidget(plannerLabel);
 
     window.show();
     if (!loadNeighbourhood(*viewer, &window))
         return 1;
     viewer->fullExtent();
 
-    const auto planner = choosePlanner(demo, &window);
+    // The panel brings the Try list, the plan preview with Run / Confirm and run, Undo last and
+    // Provenance...; the example only chooses the planner and passes the sample requests.
+    const auto planner = choosePlanner(demo, smoke, &window);
+    QStringList samples;
+    for (const auto& item : demo.requests)
+        samples.append(item.request);
     panel->setProposalProvider(planner.provider);
     panel->setGroundingNotes(demo.groundingNotes);
-    plannerLabel->setText(planner.description);
+    panel->setSampleRequests(samples);
+    panel->setPlannerDescription(planner.description);
 
-    QObject::connect(ask, &QPushButton::clicked, panel, [panel, requests] { panel->submit(requests->currentText()); });
     QObject::connect(fullExtent, &QAction::triggered, viewer, [viewer] { viewer->fullExtent(); });
-    QObject::connect(provenance, &QAction::triggered, &window, [panel, &window] { showProvenance(*panel, &window); });
-    QObject::connect(panel, &GisAgentPanel::busyChanged, ask, [ask](bool busy) { ask->setEnabled(!busy); });
     QObject::connect(panel, &GisAgentPanel::planReady, &window, [&window](const QString&, const QString&, bool needsConfirmation) {
         window.statusBar()->showMessage(needsConfirmation
             ? QStringLiteral("The plan changes data: review it and click Confirm and run")
@@ -253,6 +253,9 @@ int main(int argc, char* argv[])
     QObject::connect(panel, &GisAgentPanel::workflowUndone, &window, [&window](const QStringList& steps) {
         window.statusBar()->showMessage(QStringLiteral("Undid %1").arg(steps.join(QStringLiteral(", "))), 8000);
     });
+
+    if (smoke)
+        return runSmoke(*panel, demo);
 
     return app.exec();
 }

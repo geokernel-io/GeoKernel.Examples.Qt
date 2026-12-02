@@ -11,9 +11,12 @@ request ─► planner (LLM or offline demo) ─► proposal ─► validation �
           [Undo last] reverts the whole workflow
 ```
 
-The chat panel is the SDK's `GisAgentPanel`; this example docks it beside a
-`GisViewer`, loads a small neighbourhood and adds the planner, sample requests and a
-provenance viewer. All application C++ is in `main.cpp`.
+The chat panel is the SDK's `GisAgentPanel` (roadmap AGT-05) with its Try list, plan
+preview, Run / Confirm and run, Undo last and Provenance...; this example docks it beside a
+`GisViewer`, loads a small neighbourhood and passes the planner
+(`GisAgentPanel::preparedPlansProvider` offline, or an LLM) and the sample requests. All
+application C++ is in `main.cpp`. The .NET, Python, Electron and Rust versions use the same
+panel through their SDKs.
 
 ## Build and run
 
@@ -31,6 +34,10 @@ Configure stops with a clear message when the SDK has no agent API
 (`include/GeoKernel.Viewer/Agent/GisAgentPanel.h`). Once the next SDK is published the
 `-DGEOKERNEL_ROOT` argument is no longer needed.
 
+`AgentMapAssistant.exe --smoke` runs the six prepared requests through the panel
+(confirming the two that change data), undoes the last one, prints one line per request and
+exits with 0 when everything ran and the provenance chain verifies.
+
 ### Planner: offline demo or an LLM
 
 Without configuration the example runs in **offline demo mode**: the six requests in
@@ -47,7 +54,7 @@ To plan your own requests, set the provider before starting the example:
 | OpenAI | `GEOKERNEL_LLM_PROVIDER=openai`, `GEOKERNEL_LLM_MODEL`, `OPENAI_API_KEY` |
 | Ollama (local) | `GEOKERNEL_LLM_PROVIDER=ollama`, `GEOKERNEL_LLM_MODEL`, optional `GEOKERNEL_LLM_BASE_URL` |
 
-The status bar shows which planner is active. API keys are read from the environment
+The line under the panel shows which planner is active. API keys are read from the environment
 when a request is made and never appear in the log, errors or provenance. The model
 receives the request, the layer list with field names (grounding) and the field notes
 from `agent-demo.json` — no feature data.
@@ -71,7 +78,7 @@ from `agent-demo.json` — no feature data.
    labels, selections, edits, view).
 7. **Provenance...** shows the hash-chained record of each executed workflow: the
    normalized plan, its validation decision, the input map hash and the SHA-256 of
-   every step output, with the chain verified.
+   every step output.
 
 ## Sample requests
 
