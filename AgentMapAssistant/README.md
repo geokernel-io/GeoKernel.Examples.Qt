@@ -20,19 +20,18 @@ panel through their SDKs.
 
 ## Build and run
 
-The agent workflow API ships after SDK 1.5.40. Until the next public SDK release,
-configure with an SDK built from the GeoKernel sources:
+From an x64 Visual Studio developer terminal:
 
 ```bat
 cd /d D:\projects\GeoKernel.Examples.Qt\AgentMapAssistant
-cmake --preset windows-msvc -DCMAKE_MAKE_PROGRAM=C:/Ninja/ninja.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.11.0/msvc2022_64 -DGEOKERNEL_ROOT=<sdk>
+cmake --preset windows-msvc -DCMAKE_MAKE_PROGRAM=C:/Ninja/ninja.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.11.0/msvc2022_64
 cmake --build --preset windows-msvc-release
 outputs\windows\Release\bin\AgentMapAssistant.exe
 ```
 
-Configure stops with a clear message when the SDK has no agent API
-(`include/GeoKernel.Viewer/Agent/GisAgentPanel.h`). Once the next SDK is published the
-`-DGEOKERNEL_ROOT` argument is no longer needed.
+Requires Qt 6 and GeoKernel **1.5.41 or newer**. Configure downloads the latest published SDK
+and verifies the release SHA-256 manifest. An explicit `-DGEOKERNEL_ROOT=<sdk>` permits a local
+development SDK.
 
 `AgentMapAssistant.exe --smoke` runs the six prepared requests through the panel
 (confirming the two that change data), undoes the last one, prints one line per request and

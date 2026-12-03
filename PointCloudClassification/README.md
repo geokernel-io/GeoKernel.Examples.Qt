@@ -34,7 +34,7 @@ again before use. Later launches reuse the verified files.
 - Model: `geokernel-fractal-pointcloud-7cl-onnx-v1.zip` (`geokernel.pointcloud-classifier/1` package
   with `MODEL_CARD.md`), trained by GeoKernel on IGN FRACTAL (Etalab Open Licence 2.0).
 
-Offline or before the archives are published, pass local copies:
+Offline, pass local copies of the two archives:
 
 ```
 PointCloudClassification.exe --sample-archive <zurich_pointcloud_classification_v1.zip> --model-archive <geokernel-fractal-pointcloud-7cl-onnx-v1.zip>
@@ -42,11 +42,12 @@ PointCloudClassification.exe --sample-archive <zurich_pointcloud_classification_
 
 ## Build
 
-Needs an SDK newer than 1.5.40 (`GeoKernel.AI/AiPointCloud.h`); configuration stops with a message
-otherwise. Until such a release is published, pass a local SDK:
+Requires Qt 6, Vulkan and GeoKernel **1.5.41 or newer**. Configure downloads the latest published
+SDK and verifies the release SHA-256 manifest. An explicit `-DGEOKERNEL_ROOT=<sdk>` permits a local
+development SDK.
 
 ```
-cmake --preset windows-msvc -DGEOKERNEL_ROOT=<sdk> -DCMAKE_PREFIX_PATH=<Qt>/msvc2022_64
+cmake --preset windows-msvc -DCMAKE_PREFIX_PATH=<Qt>/msvc2022_64
 cmake --build build/windows-msvc --config Release
 ```
 

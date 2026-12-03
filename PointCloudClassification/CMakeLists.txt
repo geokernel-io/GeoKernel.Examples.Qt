@@ -36,11 +36,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network Sql OpenGL OpenGLW
 # Resolve only the selected/downloaded SDK, ignoring a previous package cache.
 unset(GeoKernel_DIR CACHE)
 unset(GeoKernel_DIR)
-find_package(GeoKernel 1.5.40 CONFIG REQUIRED PATHS "${GEOKERNEL_ROOT}" NO_DEFAULT_PATH)
-# Point cloud classification (AiPointCloud.h) is newer than the 1.5.40 release.
-if(NOT EXISTS "${GEOKERNEL_ROOT}/include/GeoKernel.AI/AiPointCloud.h")
-    message(FATAL_ERROR "GeoKernel SDK at ${GEOKERNEL_ROOT} has no point cloud classification (GeoKernel.AI/AiPointCloud.h). Use an SDK released after 1.5.40.")
-endif()
+find_package(GeoKernel 1.5.41 CONFIG REQUIRED PATHS "${GEOKERNEL_ROOT}" NO_DEFAULT_PATH)
 
 set(_qt_targets
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network Qt6::Sql Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Svg)

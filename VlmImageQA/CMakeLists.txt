@@ -26,11 +26,7 @@ get_filename_component(GEOKERNEL_ROOT "${GEOKERNEL_ROOT}" ABSOLUTE)
 list(PREPEND CMAKE_PREFIX_PATH "${GEOKERNEL_ROOT}")
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Network Sql Svg)
-find_package(GeoKernel 1.5.39 CONFIG REQUIRED)
-if(NOT EXISTS "${GEOKERNEL_ROOT}/include/GeoKernel.Viewer/Semantic/GisVlmAssistant.h")
-    message(FATAL_ERROR "This example needs the VLM assistant API (GisVlmAssistant), which ships after SDK 1.5.40. "
-                        "Configure with an SDK built from the GeoKernel sources: -DGEOKERNEL_ROOT=<sdk>.")
-endif()
+find_package(GeoKernel 1.5.41 CONFIG REQUIRED)
 
 set(_qt_targets Qt6::Core Qt6::Gui Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Network Qt6::Sql Qt6::Svg)
 foreach(_target IN LISTS _qt_targets)

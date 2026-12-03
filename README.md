@@ -5,11 +5,11 @@ Official Qt/C++ examples for the GeoKernel native GIS SDK.
 - [AgentMapAssistant](AgentMapAssistant/README.md): ask for map operations in plain
   language; an LLM (or the offline demo) proposes a workflow DSL v2 plan that is
   validated, previewed, confirmed when it changes data, executed, undoable and
-  recorded with hash-chained provenance. Needs an SDK newer than 1.5.40.
+  recorded with hash-chained provenance. Needs SDK 1.5.41 or newer.
 - [AgentPlannerBasics](AgentPlannerBasics/README.md): five lessons send map requests through
   `NaturalLanguageGisPlanner` one stage at a time (proposal, validation, execution, provenance):
   the same plan gives the same result, bad proposals never run, confirmation is bound to one exact
-  plan and the provenance record shows any change. Needs an SDK newer than 1.5.40.
+  plan and the provenance record shows any change. Needs SDK 1.5.41 or newer.
 - [DsmOrthoToDtm](DsmOrthoToDtm/README.md): compare classical, DSM-only pix_grad
   and DSM+RGB rgb_grad_fm on aligned terrain/orthophoto inputs, with four linked
   maps, common reference errors and complete numeric result export.
@@ -37,17 +37,17 @@ Official Qt/C++ examples for the GeoKernel native GIS SDK.
 - [TextPromptChangeDetection](TextPromptChangeDetection/README.md): type what to look for
   ("building", "greenhouse") and see where it appeared and disappeared between two dates or
   over a 9-date series, with a timeline, a QA review queue and GeoPackage export (SAM 3,
-  objects tracked from date to date). Needs an SDK newer than 1.5.40.
+  objects tracked from date to date). Needs SDK 1.5.41 or newer.
 - [PointCloudClassification](PointCloudClassification/README.md): classify every point of an aerial
   LiDAR crop (Zurich, swissSURFACE3D) with a GeoKernel AI model on CPU or CUDA, see AI and source
   classes side by side in 3D and per-class IoU against the provider's classes. Sample/model assets
-  are acquired automatically and SHA-256 verified. Needs an SDK newer than 1.5.40.
+  are acquired automatically and SHA-256 verified. Needs SDK 1.5.41 or newer.
 - [SimilaritySearch](SimilaritySearch/README.md): pick a solar park, lake, town or field (or click
   the map) and rank every 80 m cell of Flevoland by AlphaEarth embedding similarity; heat map,
-  ranked matches. Needs an SDK newer than 1.5.40.
+  ranked matches. Needs SDK 1.5.41 or newer.
 - [SpatialEmbeddingSearch](SpatialEmbeddingSearch/README.md): search AlphaEarth embeddings of the Netherlands
   (3 years, 2 UTM zones) for places like a seed place, limited to one CRS, extent and time span, with the
-  records each filter rejected (`SpatialEmbeddingIndex`). Needs an SDK newer than 1.5.40.
+  records each filter rejected (`SpatialEmbeddingIndex`). Needs SDK 1.5.41 or newer.
 - [VlmImageQA](VlmImageQA/README.md): pick an area of an aerial photo; Florence-2 describes it and marks objects
   named in plain language on this computer, and a remote vision model (optional) answers questions about it.
 

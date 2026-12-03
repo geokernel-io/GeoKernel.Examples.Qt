@@ -1,9 +1,9 @@
-﻿// Spatial embedding search â€” find places that look alike, but only in one CRS, one area and one time
+﻿// Spatial embedding search — find places that look alike, but only in one CRS, one area and one time
 // span. All application C++ is here.
 //
 //   AlphaEarth embeddings of the Netherlands (2018 / 2021 / 2024, 1 km, two UTM zones; GeoKernel.SampleData)
-//     â”€â–º SpatialEmbeddingIndex (HNSW): 227 424 records, each with its extent, CRS and year
-//     â”€â–º query: a seed cell's embedding + CRS + extent + years â”€â–º matches and what each filter rejected
+//     ─► SpatialEmbeddingIndex (HNSW): 227 424 records, each with its extent, CRS and year
+//     ─► query: a seed cell's embedding + CRS + extent + years ─► matches and what each filter rejected
 //
 // The index never mixes coordinate systems: a query in EPSG:32631 only sees records in EPSG:32631, so
 // extents are always compared in the same CRS. Results never come from outside the filters.
@@ -100,7 +100,7 @@ class Window final : public QMainWindow
     QPushButton* searchButton = new QPushButton("Search");
     QLabel* stats = new QLabel;
     QListWidget* matches = new QListWidget;
-    QLabel* status = new QLabel("Preparing the Netherlands AlphaEarth embeddings (14 MB on the first run)â€¦");
+    QLabel* status = new QLabel("Preparing the Netherlands AlphaEarth embeddings (14 MB on the first run)…");
     QProgressBar* progress = new QProgressBar;
     QJsonObject catalog;
     QString backgroundYear;
@@ -113,7 +113,7 @@ class Window final : public QMainWindow
     Window()
     {
         resize(1460, 920);
-        setWindowTitle("Spatial embedding search â€” GeoKernel");
+        setWindowTitle("Spatial embedding search — GeoKernel");
         setWindowIcon(QIcon(":/geokernel.ico"));
         setCentralWidget(viewer);
         viewer->setActiveTool(GisViewerTool::Pan);
@@ -262,7 +262,7 @@ class Window final : public QMainWindow
                     ++added;
                 }
                 if (row % 32 == 0)
-                    report(int(100 * added / std::max<qint64>(1, total)), QString("Building the index: %1 of %2 recordsâ€¦").arg(thousands(added), thousands(total)));
+                    report(int(100 * added / std::max<qint64>(1, total)), QString("Building the index: %1 of %2 records…").arg(thousands(added), thousands(total)));
             }
         }
         report(100, QString("Index built: %1 records in %2 s.").arg(thousands(added)).arg(timer.elapsed() / 1000.0, 0, 'f', 1));
@@ -274,10 +274,10 @@ class Window final : public QMainWindow
         for (const auto& value : data.meta.value("places").toArray())
         {
             const auto p = value.toObject();
-            place->addItem(QString("%1 â€” %2").arg(p.value("name").toString(), p.value("note").toString()), p);
+            place->addItem(QString("%1 — %2").arg(p.value("name").toString(), p.value("note").toString()), p);
         }
-        crs->addItem("EPSG:32631 â€” UTM 31N, west of 6Â° E", "EPSG:32631");
-        crs->addItem("EPSG:32632 â€” UTM 32N, east of 6Â° E", "EPSG:32632");
+        crs->addItem("EPSG:32631 — UTM 31N, west of 6° E", "EPSG:32631");
+        crs->addItem("EPSG:32632 — UTM 32N, east of 6° E", "EPSG:32632");
         for (const int year : {2018, 2021, 2024})
         {
             fromYear->addItem(QString::number(year), year);
@@ -292,7 +292,7 @@ class Window final : public QMainWindow
         addBackgrounds();
         showBackground(2024);
         viewer->setViewExtent(GisExtent(0, 300000, 300000, 625000));
-        status->setText(QString("Ready: %1 records (3 years Ã— 2 UTM zones). Pick a place, a CRS, an extent and years, then Search.")
+        status->setText(QString("Ready: %1 records (3 years × 2 UTM zones). Pick a place, a CRS, an extent and years, then Search.")
                             .arg(thousands(qint64(index->size()))));
         if (!screenshot.isEmpty())
             QTimer::singleShot(300, this, [this] { runChecks(); });
@@ -409,7 +409,7 @@ class Window final : public QMainWindow
                                "Similarity evaluated: %4%5<br>"
                                "Rejected by the CRS filter (not %6): <b>%7</b><br>"
                                "Rejected by the extent filter (outside %8): <b>%9</b><br>"
-                               "Rejected by the time filter (not %10â€“%11): <b>%12</b><br>"
+                               "Rejected by the time filter (not %10–%11): <b>%12</b><br>"
                                "%13")
                            .arg(last.matches.size()).arg(ms, 0, 'f', 1).arg(thousands(qint64(index->size())))
                            .arg(thousands(last.candidatesExamined), last.candidateBudgetReached ? QStringLiteral(" (evaluation budget reached)") : QString())
@@ -480,7 +480,7 @@ class Window final : public QMainWindow
         struct Check { const char* label; Request request; };
         const auto solar = find("places", "Solar park");
         const Check checks[] = {
-            {"time: solar park 2024, zone 31, 2018 only", {solar, 2024, "EPSG:32631", find("extents", "Whole zone 31 (west of 6Â° E)"), 2018, 2018, 20}},
+            {"time: solar park 2024, zone 31, 2018 only", {solar, 2024, "EPSG:32631", find("extents", "Whole zone 31 (west of 6° E)"), 2018, 2018, 20}},
             {"extent: greenhouses 2024, zone 31, Randstad, all years", {find("places", "Greenhouses"), 2024, "EPSG:32631", find("extents", "Randstad"), 2018, 2024, 20}},
             {"crs: solar park 2024 (zone 31) searched in zone 32, Groningen and Drenthe, 2024", {solar, 2024, "EPSG:32632", find("extents", "Groningen and Drenthe"), 2024, 2024, 20}},
         };
@@ -489,7 +489,7 @@ class Window final : public QMainWindow
         {
             const bool ok = run(check.request);
             all = all && ok;
-            summary.append(QString("%1: %2 â€” %3 matches, best %4, rejected crs %5 / extent %6 / time %7")
+            summary.append(QString("%1: %2 — %3 matches, best %4, rejected crs %5 / extent %6 / time %7")
                                .arg(check.label).arg(ok ? "ok" : "FAILED").arg(last.matches.size())
                                .arg(last.matches.isEmpty() ? 0.0 : last.matches[0].similarity, 0, 'f', 3)
                                .arg(last.crsRejected).arg(last.spatialRejected).arg(last.temporalRejected));

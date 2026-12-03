@@ -21,17 +21,18 @@ data files.
 
 ## Build and run
 
-The agent workflow API ships after SDK 1.5.40. Until the next public SDK release, configure with an SDK
-built from the GeoKernel sources:
+From an x64 Visual Studio developer terminal:
 
 ```bat
 cd /d D:\projects\GeoKernel.Examples.Qt\AgentPlannerBasics
-cmake --preset windows-msvc -DCMAKE_MAKE_PROGRAM=C:/Ninja/ninja.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.11.0/msvc2022_64 -DGEOKERNEL_ROOT=<sdk>
+cmake --preset windows-msvc -DCMAKE_MAKE_PROGRAM=C:/Ninja/ninja.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.11.0/msvc2022_64
 cmake --build --preset windows-msvc-release
 outputs\windows\Release\bin\AgentPlannerBasics.exe
 ```
 
-Configure stops with a clear message when the SDK has no agent workflow API.
+Requires Qt 6 and GeoKernel **1.5.41 or newer**. Configure downloads the latest published SDK
+and verifies the release SHA-256 manifest. An explicit `-DGEOKERNEL_ROOT=<sdk>` permits a local
+development SDK.
 
 **Your own requests** need a model: set `GEOKERNEL_LLM_PROVIDER` (`anthropic`, `openai` or `ollama`),
 `GEOKERNEL_LLM_MODEL` and the provider's key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) before starting.

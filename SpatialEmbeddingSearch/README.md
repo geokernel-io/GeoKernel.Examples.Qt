@@ -18,15 +18,18 @@ application C++ is in `main.cpp`; asset download is in `ModelDownload.h`.
 
 ## Build and run
 
-The HNSW index ships after SDK 1.5.40. Until the next public SDK release, configure with an SDK built
-from the GeoKernel sources:
+From an x64 Visual Studio developer terminal:
 
 ```bat
 cd /d D:\projects\GeoKernel.Examples.Qt\SpatialEmbeddingSearch
-cmake --preset windows-msvc -DCMAKE_MAKE_PROGRAM=C:/Ninja/ninja.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.11.0/msvc2022_64 -DGEOKERNEL_ROOT=<sdk>
+cmake --preset windows-msvc -DCMAKE_MAKE_PROGRAM=C:/Ninja/ninja.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.11.0/msvc2022_64
 cmake --build --preset windows-msvc-release
 outputs\windows\Release\bin\SpatialEmbeddingSearch.exe
 ```
+
+Requires Qt 6 and GeoKernel **1.5.41 or newer**. Configure downloads the latest published SDK
+and verifies the release SHA-256 manifest. An explicit `-DGEOKERNEL_ROOT=<sdk>` permits a local
+development SDK.
 
 `SpatialEmbeddingSearch.exe --screenshot out.png` runs the three searches below, saves the window and
 a summary (`out.png.txt`), and exits with 0 when every match passed the filters. This README's

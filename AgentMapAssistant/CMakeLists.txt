@@ -31,17 +31,9 @@ if(NOT GEOKERNEL_ROOT)
 endif()
 get_filename_component(GEOKERNEL_ROOT "${GEOKERNEL_ROOT}" ABSOLUTE)
 
-# The agent workflow API (ADR-0007) ships after SDK 1.5.40. Until the next public SDK
-# release, configure with -DGEOKERNEL_ROOT=<an SDK built from the GeoKernel sources>.
-if(NOT EXISTS "${GEOKERNEL_ROOT}/include/GeoKernel.Viewer/Agent/GisAgentPanel.h")
-    message(FATAL_ERROR
-        "AgentMapAssistant needs a GeoKernel SDK with the agent workflow API (newer than 1.5.40). "
-        "Set GEOKERNEL_ROOT to such an SDK.")
-endif()
-
 list(PREPEND CMAKE_PREFIX_PATH "${GEOKERNEL_ROOT}")
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Network Sql Svg)
-find_package(GeoKernel CONFIG REQUIRED)
+find_package(GeoKernel 1.5.41 CONFIG REQUIRED)
 
 set(_qt_targets
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets
